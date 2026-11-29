@@ -16,14 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Descomprimir proyecto
-        run: |
-          (unzip -q aether-clash.zip) || (apt-get update && apt-get install -y unzip && unzip -q aether-clash.zip)
-
       - name: Preparar plantillas
         run: |
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
-          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          if [ ! -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable ]; then
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          fi
 
       - name: Configurar Android
         run: |
@@ -39,17 +37,15 @@ jobs:
           echo "export/android/debug_keystore_pass = \"android\"" >> $S
 
       - name: Importar recursos
-        working-directory: aether-clash
         run: godot --headless --verbose --import || true
 
       - name: Exportar APK
-        working-directory: aether-clash
         run: |
           mkdir -p build
-          godot --headless --verbose --export-debug "Android" build/aether-clash.apk
-          test -f build/aether-clash.apk
+          godot --headless --verbose --export-debug "Android" build/stickman-physics-arena.apk
+          test -f build/stickman-physics-arena.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: aether-clash-apk
-          path: aether-clash/build/aether-clash.apk
+          name: stickman-physics-arena-apk
+          path: build/stickman-physics-arena.apk
